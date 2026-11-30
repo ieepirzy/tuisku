@@ -1,7 +1,8 @@
 # 0013. Deployment-neutral names for built-in adapters and packs
 
 Status: Accepted (2026-11-23; revised 2026-11-24 after review: the name guard's list is kept out
-of the repository, its matching and CI jobs were hardened, and it scans commits)
+of the repository, its matching and CI jobs were hardened, and it scans commits; revised
+2026-12-01: the merged revisions' comments were reworded and the exception list emptied)
 
 ## Context
 
@@ -147,10 +148,13 @@ repository already keeps out (detection logic, thresholds, hostnames, topology).
     name can be set by anyone, so other pull requests scan every body. The title, branch name,
     commit subjects, added lines, paths and tree of a Dependabot pull request are scanned.
   - **Merged revisions.** Comments in four merged migration revisions, and the module docstring
-    of revision 0003, name an internal tool (the migration-safety checker). Merged revisions are
-    never edited (AGENTS.md), so those five lines are excepted exactly, by path, line number and
-    the SHA-256 of the whole line. Each line is long and already in the tree, so its digest
-    discloses nothing new. An exception that no longer matches its line fails the guard.
+    of revision 0003, named an internal tool (the migration-safety checker). They were reworded
+    in place. That is a comment-only edit: no SQL, revision identifier or `expand_only`
+    declaration changed, so a database migrated by the earlier text is exactly the database the
+    edited text describes, and Alembic keeps no checksum of a revision file. AGENTS.md allows
+    this one kind of edit to a merged revision. The scanner keeps an exact exception mechanism
+    (`TREE_EXCEPTIONS`: path, line and the SHA-256 of the whole line) for a line that cannot be
+    changed, and it is empty.
   - **Rejected: digests of the names in the repository.** The first version of this guard kept
     SHA-256 digests of the names in the test file. Digests of short names are reversible by
     brute force, so the digest list would have published the names; a salt would be public and
@@ -159,7 +163,7 @@ repository already keeps out (detection logic, thresholds, hostnames, topology).
 ## Consequences
 
 - No revision's SQL names the gateway or any other internal service: the rename needs no schema
-  change. The merged revisions' comments above keep their name, in the tree and in the published
+  change. The merged revisions' reworded comments keep their old wording in the published
   history; the guard stops new occurrences, it does not remove old ones. Rows already stored keep
   the kinds and entity keys they were written with; evidence is never rewritten
   ([0002](0002-epistemic-layers.md)), so queries over older history use the old kinds.
@@ -196,11 +200,9 @@ repository already keeps out (detection logic, thresholds, hostnames, topology).
 The guard stops new occurrences; it does not remove old ones. These still disclose names or
 estate detail, and are accepted or open:
 
-- **Merged migration revisions.** The five excepted comment lines above keep one internal
-  tool's name in the tree, because merged revisions are not edited. The exception list in
-  `scripts/name_guard.py` points at those lines, so it confirms that this one tool's name is
-  listed. The `expand_only` declaration that AGENTS.md requires of every revision is that
-  tool's convention; it is in every revision, so it is public anyway.
+- **Merged migration revisions.** Their reworded comments keep the earlier wording in history
+  (below). The `expand_only` declaration that AGENTS.md requires of every revision is one
+  tool's convention; it is in every revision, so that convention is public anyway.
 - **History.** The history of main, earlier branches and the diffs of earlier pull requests keep
   every name that was ever committed. Removing them needs a history rewrite and a request to
   GitHub Support to purge cached views and pull request refs, and clones and forks keep their

@@ -95,26 +95,12 @@ from urllib.parse import unquote
 ENV_TEXT = "TUISKU_DENYLIST"
 ENV_FILE = "TUISKU_DENYLIST_FILE"
 
-# Lines of merged migration revisions that still hold a name in a comment or docstring. Merged
-# revisions are never edited (AGENTS.md), so each such line is excepted exactly: by path, line
-# number and the SHA-256 of the whole line as decoded (without its line ending). The digest is
-# of a long line that is already in the tree, so it discloses nothing; if the line moves or
-# changes, the entry no longer matches and the guard reports it as stale. Only lines under
-# migrations/versions/ may be listed here.
-_DECLARATION_COMMENT = "917d3ef40119b35041cd120e385b86d655f9b280e96082778b6c430c3541ffdc"
-TREE_EXCEPTIONS: frozenset[tuple[str, int, str]] = frozenset(
-    {
-        ("migrations/versions/20261101_0001_evidence_store.py", 28, _DECLARATION_COMMENT),
-        ("migrations/versions/20261102_0002_rules_findings_incidents.py", 26, _DECLARATION_COMMENT),
-        (  # the module docstring
-            "migrations/versions/20261113_0003_otlp_logs_transport.py",
-            13,
-            "3cacca3e1c8466e26f30485edbe2301b6c7a4ab75ecbb0dd79aa04a4e879bd68",
-        ),
-        ("migrations/versions/20261113_0003_otlp_logs_transport.py", 32, _DECLARATION_COMMENT),
-        ("migrations/versions/20261113_0004_export_queue.py", 50, _DECLARATION_COMMENT),
-    }
-)
+# Lines of merged migration revisions that would hold a name in a comment or docstring, each
+# excepted exactly: by path, line number and the SHA-256 of the whole line as decoded (without
+# its line ending). If the line moves or changes, the entry no longer matches and the guard
+# reports it as stale. Only lines under migrations/versions/ may be listed here. Empty: the
+# comments that once needed it were reworded (comment-only edits; ADR 0013).
+TREE_EXCEPTIONS: frozenset[tuple[str, int, str]] = frozenset()
 
 _WORD = re.compile(r"[^\W_]+(?:[-_.][^\W_]+)*")
 _ASCII_RUN = re.compile(rb"[\x20-\x7e\t]{4,}")

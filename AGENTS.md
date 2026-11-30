@@ -23,7 +23,8 @@
   `expand_only = False` (the expand/contract migration-safety convention: an
   `expand_only` declaration; the template starts at `False`). Set `True` only
   when the revision only adds tables, nullable or defaulted columns, or plain
-  indexes. Never edit a merged revision.
+  indexes. Never edit a merged revision's SQL, identifiers or behaviour; a
+  comment-only edit that removes an internal name is the one exception (ADR 0013).
 - **Never migrate on boot.** The API does not run migrations; `tuisku migrate`
   runs as a separate job, under a Postgres advisory lock.
 - **Epistemic separation.** Keep four kinds of knowledge apart, in storage and in

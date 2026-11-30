@@ -25,7 +25,7 @@ down_revision: str | Sequence[str] | None = None
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-# Tyyni migration-safety declaration (required; see AGENTS.md). Set to True only
+# Expand/contract migration-safety declaration (required; see AGENTS.md). Set to True only
 # when this revision is expand-only: it only adds tables, nullable or defaulted
 # columns, or plain indexes. Keep exactly one plain line: `= True` or `= False`.
 expand_only = True
