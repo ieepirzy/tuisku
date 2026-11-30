@@ -10,7 +10,7 @@ body (which ``otlp_json``, the metrics transport, stores whole). Keeping the two
 L0 provenance exact.
 
 The CHECK is widened, never narrowed: every value the previous release writes is still valid,
-so the previous image runs unchanged on this schema. Tyyni's allowlist still reads a dropped
+so the previous image runs unchanged on this schema. The safety checker still reads a dropped
 and re-added constraint as ``contract``, so this revision is declared ``expand_only = False``
 and a rollback across it escalates to a person. Alembic runs the revision in one transaction
 (``transaction_per_migration``), so the ``ACCESS EXCLUSIVE`` lock taken by the ``DROP`` is held
@@ -29,7 +29,7 @@ down_revision: str | Sequence[str] | None = "0002"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-# Tyyni migration-safety declaration (required; see AGENTS.md). Set to True only
+# Expand/contract migration-safety declaration (required; see AGENTS.md). Set to True only
 # when this revision is expand-only: it only adds tables, nullable or defaulted
 # columns, or plain indexes. Keep exactly one plain line: `= True` or `= False`.
 expand_only = False
