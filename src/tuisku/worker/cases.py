@@ -31,6 +31,8 @@ because the system refused it; a row older than the backlog limit raises ``tuisk
 **Untrusted content.** Entity keys come from monitored telemetry and may be attacker-controlled.
 They are sent only when ``TUISKU_CASES_INCLUDE_ENTITIES`` is on, only as ``context`` values under
 a key that says they are untrusted, and each is stripped of control characters and cut short.
+Keys of the personal kinds (``TUISKU_EXPORT_PSEUDONYMIZE_ENTITY_KINDS``) are sent only as HMAC
+pseudonyms under ``TUISKU_EXPORT_PSEUDONYM_KEY``, and left out when there is no key.
 Subjects, bodies and notes hold only ids, states, counts, the pack-authored title and fixed
 text. Free text a person typed in Tuisku is never sent.
 
@@ -62,6 +64,7 @@ from psycopg import AsyncConnection
 
 from tuisku import db
 from tuisku.store import meta
+from tuisku.worker.export import Pseudonyms
 
 log = logging.getLogger("tuisku.cases")
 
@@ -152,11 +155,29 @@ def _title(state: Mapping[str, Any]) -> str:
     return _clean(state.get("title") or "Untitled incident", MAX_TITLE_CHARS)
 
 
-def _entity_keys(state: Mapping[str, Any]) -> str:
+@dataclass(frozen=True, slots=True)
+class EntityPolicy:
+    """Which entity keys a case may carry. Keys of the personal kinds (ADR 0008: ``ip``,
+    ``caller``, ``identity`` by default) identify people, and a case-management system's
+    erasure cannot find a person in a case's context: they are sent as the export's HMAC
+    pseudonyms when the deployment has a pseudonym key, and left out otherwise."""
+
+    personal_kinds: frozenset[str] = frozenset({"ip", "caller", "identity"})
+    pseudonyms: Pseudonyms | None = None
+
+    def apply(self, key: str) -> str | None:
+        kind, sep, _ = key.partition(":")
+        if not sep or kind not in self.personal_kinds:
+            return key
+        return self.pseudonyms.entity_key(key) if self.pseudonyms is not None else None
+
+
+def _entity_keys(state: Mapping[str, Any], policy: EntityPolicy) -> str:
     keys = state.get("entity_keys")
     if not isinstance(keys, list):
         return "[]"
-    clean = [_clean(k, MAX_ENTITY_KEY_CHARS) for k in keys[:MAX_ENTITY_KEYS]]
+    kept = [policy.apply(str(k)) for k in keys]
+    clean = [_clean(k, MAX_ENTITY_KEY_CHARS) for k in kept if k is not None][:MAX_ENTITY_KEYS]
     text = json.dumps(clean, ensure_ascii=True)
     while len(text) > MAX_ENTITY_CONTEXT_CHARS and clean:
         clean.pop()
@@ -164,7 +185,12 @@ def _entity_keys(state: Mapping[str, Any]) -> str:
     return text
 
 
-def open_body(row: Mapping[str, Any], producer: str, include_entities: bool) -> dict[str, Any]:
+def open_body(
+    row: Mapping[str, Any],
+    producer: str,
+    include_entities: bool,
+    policy: EntityPolicy | None = None,
+) -> dict[str, Any]:
     state = row["state"]
     uid = str(state.get("uid") or "")
     severity = _severity_name(state.get("severity_id"))
@@ -179,7 +205,8 @@ def open_body(row: Mapping[str, Any], producer: str, include_entities: bool) -> 
     if state.get("previous_incident_uid"):
         context.append({"key": "Previous incident", "value": str(state["previous_incident_uid"])})
     if include_entities:
-        context.append({"key": "Entity keys (untrusted telemetry)", "value": _entity_keys(state)})
+        value = _entity_keys(state, policy or EntityPolicy())
+        context.append({"key": "Entity keys (untrusted telemetry)", "value": value})
     body = "\n".join(
         [
             f"Tuisku opened incident {uid} at severity {severity}.",
@@ -368,7 +395,7 @@ class TokenSource:
 class CaseClient:
     """The case-management API: lookup by external_ref, open, note and close."""
 
-    url: str  # the case collection, e.g. https://desk.example/v1/system/cases
+    url: str  # the case collection, e.g. https://cases.example/api/cases
     producer: str
     tokens: TokenSource
     timeout_seconds: float = 10.0
@@ -439,6 +466,7 @@ class CaseClient:
 class CasesConfig:
     min_severity: int = 4
     include_entities: bool = False
+    entities: EntityPolicy = field(default_factory=EntityPolicy)
     batch_size: int = 50
     round_budget_seconds: float = 30.0
     backoff_base_seconds: float = 5.0
@@ -612,7 +640,9 @@ class CaseSync:
         if not ref:
             done.skipped += 1  # the incident was not found when the event committed
             return
-        body = open_body(row, self.client.producer, self.config.include_entities)
+        body = open_body(
+            row, self.client.producer, self.config.include_entities, self.config.entities
+        )
         if step.op == "open":
             await self.client.open(body, f"open:{event_uid}")
             done.opened += 1

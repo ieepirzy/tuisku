@@ -14,9 +14,9 @@ from tuisku.adapters import builtin as _builtin_adapters  # noqa: F401  (registe
 from tuisku.config import ConfigError, Settings
 from tuisku.rules.packs import RuleSet, load_rule_set
 from tuisku.worker import health, notify
-from tuisku.worker.cases import CaseClient, CasesConfig, CaseSync, TokenSource
+from tuisku.worker.cases import CaseClient, CasesConfig, CaseSync, EntityPolicy, TokenSource
 from tuisku.worker.engine import Worker, WorkerConfig
-from tuisku.worker.export import ExportConfig, Exporter
+from tuisku.worker.export import ExportConfig, Exporter, Pseudonyms
 
 log = logging.getLogger(__name__)
 MAX_BACKOFF_SECONDS = 60.0
@@ -112,11 +112,15 @@ def case_sync(settings: Settings) -> CaseSync:
             ),
             timeout_seconds=settings.cases_timeout_seconds,
         )
+    kinds = settings.export_pseudonymized_kinds
+    key = settings.export_pseudonym_key
+    pseudonyms = Pseudonyms(key.get_secret_value().encode(), kinds) if key is not None else None
     return CaseSync(
         client,
         CasesConfig(
             min_severity=settings.cases_min_severity,
             include_entities=settings.cases_include_entities,
+            entities=EntityPolicy(personal_kinds=kinds, pseudonyms=pseudonyms),
             statement_timeout_seconds=settings.worker_statement_timeout_seconds,
         ),
     )

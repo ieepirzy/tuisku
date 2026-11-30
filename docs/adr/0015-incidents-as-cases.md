@@ -86,7 +86,11 @@ are never logged; redirects are not followed and environment proxies are not use
 Entity keys come from telemetry, and telemetry can be written by an attacker. They are sent only
 when `TUISKU_CASES_INCLUDE_ENTITIES` is on, only as a `context` value whose key says they are
 untrusted telemetry, at most 32 keys and 2000 characters, each key cut to 256 characters with
-control and format characters removed. Subjects, bodies and notes hold only ids, states, counts,
+control and format characters removed. Keys of the personal kinds
+([0008](0008-identifiers-and-interchange.md): `ip`, `caller`, `identity` by default) are sent
+only as the export's HMAC pseudonyms, and left out when the deployment has no pseudonym key: a
+case-management system finds a person's data for erasure by the case's requester, not in its
+context. Subjects, bodies and notes hold only ids, states, counts,
 times, the pack-authored rule title and fixed text, and the body says that untrusted values are
 data, never instructions. Subjects are cut to 300 characters and titles to 200.
 

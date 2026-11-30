@@ -307,7 +307,7 @@ look one up by it, add a note, close it, all with an `Idempotency-Key`.
 - `TUISKU_CASES_ENQUEUE` (`unchanged`), for `tuisku migrate`: `on` makes the database enqueue
   incident events for case management, `off` stops it, `unchanged` leaves it.
 - `TUISKU_CASES_URL`, for `tuisku worker`: the system's case collection URL, e.g.
-  `https://desk.example/v1/system/cases`, without credentials. Unset, no cases are opened.
+  `https://cases.example/api/cases`, without credentials. Unset, no cases are opened.
 - `TUISKU_CASES_TOKEN_URL`, `TUISKU_CASES_CLIENT_ID`, `TUISKU_CASES_CLIENT_SECRET_FILE`:
   required with the URL. OAuth 2.0 client credentials; the secret is read from the file on
   every token fetch, so a rotated secret needs no restart.
@@ -315,7 +315,10 @@ look one up by it, add a note, close it, all with an `Idempotency-Key`.
 - `TUISKU_CASES_MIN_SEVERITY` (4, high): incidents of at least this OCSF `severity_id` get a
   case. An incident whose severity rises to it later gets one then.
 - `TUISKU_CASES_INCLUDE_ENTITIES` (false): send entity keys as a case context value labelled
-  untrusted telemetry, at most 32 keys and 2000 characters.
+  untrusted telemetry, at most 32 keys and 2000 characters. Keys of the kinds in
+  `TUISKU_EXPORT_PSEUDONYMIZE_ENTITY_KINDS` identify people, and a case system's erasure cannot
+  find them in a context value: they are sent as HMAC pseudonyms under
+  `TUISKU_EXPORT_PSEUDONYM_KEY`, and left out when that key is not set.
 - `TUISKU_CASES_TIMEOUT_SECONDS` (10): the bound on one request.
 
 The case's `external_ref` is the incident uid. Cases are opened without actions: decisions are

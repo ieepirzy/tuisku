@@ -271,7 +271,7 @@ class Settings(BaseSettings):
 
     # Case management (ADR 0015): incidents open cases in a case-management (ticketing) system,
     # get notes as they move, and close on resolve. TUISKU_CASES_URL is the system's case
-    # collection URL (e.g. https://desk.example/v1/system/cases); unset, this worker opens no
+    # collection URL (e.g. https://cases.example/api/cases); unset, this worker opens no
     # cases. Held as a secret; userinfo, a query and a fragment are refused.
     cases_url: SecretStr | None = None
     # OAuth 2.0 client credentials for the case-management system. The secret is read from
