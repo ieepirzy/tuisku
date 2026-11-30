@@ -497,3 +497,26 @@ def test_tuisku_migrate_sets_the_flag_only_when_asked(fresh_database_url: str) -
     assert query(fresh_database_url, "SELECT enabled FROM case_state") == [(True,)]
     run_migrations(make_settings(fresh_database_url, cases_enqueue="off"))
     assert query(fresh_database_url, "SELECT enabled FROM case_state") == [(False,)]
+
+
+def test_revision_0005_downgrades_cleanly(
+    empty_database_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from alembic import command
+
+    from tuisku.migrate import alembic_config, run_migrations
+
+    settings = make_settings(empty_database_url)
+    run_migrations(settings)
+    monkeypatch.setenv("TUISKU_DATABASE_URL", empty_database_url)
+    cfg = alembic_config(settings)
+    cfg.attributes["skip_logging_config"] = True
+    command.downgrade(cfg, "0004")
+    assert query(
+        empty_database_url,
+        "SELECT to_regclass('case_queue') IS NULL, to_regclass('case_state') IS NULL, "
+        "NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'tuisku_enqueue_case'), "
+        "NOT EXISTS (SELECT 1 FROM worker_locks WHERE name = 'cases')",
+    ) == [(True, True, True, True)]
+    run_migrations(settings)
+    assert query(empty_database_url, "SELECT version_num FROM alembic_version") == [("0005",)]

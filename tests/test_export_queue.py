@@ -165,5 +165,5 @@ def test_revision_0004_installs_deferred_triggers_and_downgrades_cleanly(
         "AND column_name IN ('holder', 'lease_until')), "
         "NOT EXISTS (SELECT 1 FROM worker_locks WHERE name = 'export')",
     ) == [(True, True, True, True, True)]
-    run_migrations(settings)  # and up again
+    run_migrations(settings, "0004")  # and up again
     assert query(url, "SELECT version_num FROM alembic_version") == [("0004",)]
