@@ -19,6 +19,7 @@ change one only with new evidence, by writing a new ADR that names the one it re
 | [0011](0011-separate-worker-database-role.md) | Separate worker database role (amends 0004 §3) | Accepted |
 | [0012](0012-export-of-finding-and-incident-events.md) | Export of finding and incident events to an append-only sink | Accepted |
 | [0013](0013-deployment-neutral-names.md) | Deployment-neutral names for built-in adapters and packs | Accepted |
+| [0015](0015-incidents-as-cases.md) | Incidents as cases in a case-management system | Accepted |
 
 Status words: *Accepted* (in force), *Superseded by NNNN*, *Proposed* (not in force).
 

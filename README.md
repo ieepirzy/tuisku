@@ -297,6 +297,39 @@ sink refuses for good, and a worker that exports while the database does not enq
 back to an image without export, run `TUISKU_EXPORT_ENQUEUE=off tuisku migrate` (ADR 0012,
 "Rollback").
 
+## Cases in a case-management system
+
+`tuisku worker` can open a case for each incident in a case-management (ticketing) system,
+add notes as the incident moves, and close the case when the incident is resolved or closed
+(ADR 0015). The system's API is the one ADR 0015 describes: open a case by an `external_ref`,
+look one up by it, add a note, close it, all with an `Idempotency-Key`.
+
+- `TUISKU_CASES_ENQUEUE` (`unchanged`), for `tuisku migrate`: `on` makes the database enqueue
+  incident events for case management, `off` stops it, `unchanged` leaves it.
+- `TUISKU_CASES_URL`, for `tuisku worker`: the system's case collection URL, e.g.
+  `https://cases.example/api/cases`, without credentials. Unset, no cases are opened.
+- `TUISKU_CASES_TOKEN_URL`, `TUISKU_CASES_CLIENT_ID`, `TUISKU_CASES_CLIENT_SECRET_FILE`:
+  required with the URL. OAuth 2.0 client credentials; the secret is read from the file on
+  every token fetch, so a rotated secret needs no restart.
+- `TUISKU_CASES_PRODUCER` (`tuisku`): the producer name the system registered for Tuisku.
+- `TUISKU_CASES_MIN_SEVERITY` (4, high): incidents of at least this OCSF `severity_id` get a
+  case. An incident whose severity rises to it later gets one then.
+- `TUISKU_CASES_INCLUDE_ENTITIES` (false): send entity keys as a case context value labelled
+  untrusted telemetry, at most 32 keys and 2000 characters. Keys of the kinds in
+  `TUISKU_EXPORT_PSEUDONYMIZE_ENTITY_KINDS` identify people, and a case system's erasure cannot
+  find them in a context value: they are sent as HMAC pseudonyms under
+  `TUISKU_EXPORT_PSEUDONYM_KEY`, and left out when that key is not set.
+- `TUISKU_CASES_TIMEOUT_SECONDS` (10): the bound on one request.
+
+The case's `external_ref` is the incident uid. Cases are opened without actions: decisions are
+made in the case-management system and recorded in Tuisku by an operator. Subjects, bodies and
+notes carry ids, states, counts and the pack-authored rule title, never telemetry values or text
+an operator typed. Delivery runs on a task of its own beside evaluation, outside the notification
+outbox, so an outage of the system never delays evaluation or repeats a page. A failed call
+keeps the event queued and retries the same request (5 s doubling to 5 minutes, at least the
+`Retry-After`); an event still queued after `TUISKU_WORKER_BACKLOG_SECONDS` raises a
+`tuisku.meta.backlog` (subject `cases`).
+
 ## Database roles
 
 Evidence tables are append-only (ADR 0004). Run `tuisku migrate` as the owning role, the API as

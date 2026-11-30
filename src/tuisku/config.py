@@ -54,6 +54,28 @@ def check_alertmanager_url(raw: str) -> None:
         raise ValueError("may carry credentials only with https://")
 
 
+_CASES_PRODUCER = re.compile(r"[a-z][a-z0-9-]{0,62}")
+
+
+def check_cases_url(raw: str) -> None:
+    """Raise ValueError unless ``raw`` is a usable case-management or token URL: http or https,
+    a host, printable ASCII, no credentials, query or fragment. Plain http is for a private
+    network only. The messages never echo the value."""
+    if not raw or any(not ("!" <= c <= "~") for c in raw):
+        raise ValueError("must be a printable-ASCII http:// or https:// URL")
+    try:
+        parts = urlsplit(raw)
+        host, port = parts.hostname, parts.port
+    except ValueError:
+        raise ValueError("must be an http:// or https:// URL") from None
+    if parts.scheme not in ("http", "https") or not host or port == 0:
+        raise ValueError("must be an http:// or https:// URL")
+    if parts.query or parts.fragment:
+        raise ValueError("must be a URL without a query or fragment")
+    if parts.username is not None or parts.password is not None:
+        raise ValueError("must not carry credentials")
+
+
 class ConfigError(RuntimeError):
     """A setting required by the requested command is missing or invalid."""
 
@@ -247,6 +269,27 @@ class Settings(BaseSettings):
     # (plus one delivery's timeout).
     notify_drain_budget_seconds: float = Field(default=10.0, gt=0, le=600)
 
+    # Case management (ADR 0015): incidents open cases in a case-management (ticketing) system,
+    # get notes as they move, and close on resolve. TUISKU_CASES_URL is the system's case
+    # collection URL (e.g. https://cases.example/api/cases); unset, this worker opens no
+    # cases. Held as a secret; userinfo, a query and a fragment are refused.
+    cases_url: SecretStr | None = None
+    # OAuth 2.0 client credentials for the case-management system. The secret is read from
+    # the file on every token fetch, so a rotated secret needs no restart.
+    cases_token_url: SecretStr | None = None
+    cases_client_id: str | None = None
+    cases_client_secret_file: str | None = None
+    # The producer name the case-management system registered for Tuisku.
+    cases_producer: str = "tuisku"
+    # Incidents of at least this OCSF severity_id open a case (4 = high).
+    cases_min_severity: int = Field(default=4, ge=0, le=6)
+    # Off: no entity keys in cases. On, they are sent as context marked untrusted telemetry.
+    cases_include_entities: bool = False
+    cases_timeout_seconds: float = Field(default=10.0, gt=0, le=120)
+    # What `tuisku migrate` does with the database's case enqueue flag (ADR 0015): on, off, or
+    # leave it as it is (the default).
+    cases_enqueue: Literal["on", "off", "unchanged"] = "unchanged"
+
     @field_validator("database_url")
     @classmethod
     def _check_scheme(cls, value: SecretStr | None) -> SecretStr | None:
@@ -310,6 +353,39 @@ class Settings(BaseSettings):
             if name in ALERTMANAGER_OWN_LABELS - {"source"}:
                 raise ValueError(f"label {name!r} is set by Tuisku and cannot be overridden")
         return value
+
+    @field_validator("cases_url", "cases_token_url")
+    @classmethod
+    def _check_cases_url(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None or not value.get_secret_value().strip():
+            return None
+        check_cases_url(value.get_secret_value())
+        return value
+
+    @field_validator("cases_producer")
+    @classmethod
+    def _check_cases_producer(cls, value: str) -> str:
+        if not _CASES_PRODUCER.fullmatch(value):
+            raise ValueError("must match [a-z][a-z0-9-]{0,62}")
+        return value
+
+    @field_validator("cases_client_id", "cases_client_secret_file")
+    @classmethod
+    def _blank_is_unset(cls, value: str | None) -> str | None:
+        return value if value and value.strip() else None
+
+    @model_validator(mode="after")
+    def _check_cases_credentials(self) -> Self:
+        if self.cases_url is not None and None in (
+            self.cases_token_url,
+            self.cases_client_id,
+            self.cases_client_secret_file,
+        ):
+            raise ValueError(
+                "TUISKU_CASES_URL needs TUISKU_CASES_TOKEN_URL, TUISKU_CASES_CLIENT_ID and "
+                "TUISKU_CASES_CLIENT_SECRET_FILE"
+            )
+        return self
 
     @model_validator(mode="after")
     def _check_pool_bounds(self) -> Self:
