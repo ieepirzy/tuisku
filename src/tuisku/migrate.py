@@ -107,6 +107,24 @@ def set_export_state(conn: Connection, *, enabled: bool) -> None:
         log.info("export enqueueing %s", "enabled" if enabled else "disabled")
 
 
+def set_cases_state(conn: Connection, *, enabled: bool) -> None:
+    """Whether the database enqueues incident events for case management (ADR 0015). Only the
+    owner writes it, and only when the run asks (TUISKU_CASES_ENQUEUE=on|off). Skipped before
+    the case revision."""
+    exists = conn.execute(text("SELECT to_regclass('public.case_state') IS NOT NULL")).scalar()
+    if not exists:
+        return
+    changed = conn.execute(
+        text(
+            "UPDATE case_state SET enabled = :on, changed_at = now() "
+            "WHERE enabled IS DISTINCT FROM :on"
+        ),
+        {"on": enabled},
+    ).rowcount
+    if changed:
+        log.info("case enqueueing %s", "enabled" if enabled else "disabled")
+
+
 def run_migrations(settings: Settings, revision: str = "head") -> None:
     """Upgrade the database to `revision`, serialised across processes by an advisory lock."""
     url = to_sqlalchemy_url(settings.require_database_url())
@@ -129,6 +147,8 @@ def run_migrations(settings: Settings, revision: str = "head") -> None:
             command.upgrade(cfg, revision)
             if settings.export_enqueue != "unchanged":
                 set_export_state(conn, enabled=settings.export_enqueue == "on")
+            if settings.cases_enqueue != "unchanged":
+                set_cases_state(conn, enabled=settings.cases_enqueue == "on")
             conn.commit()
     finally:
         engine.dispose()

@@ -14,6 +14,7 @@ from tuisku.adapters import builtin as _builtin_adapters  # noqa: F401  (registe
 from tuisku.config import ConfigError, Settings
 from tuisku.rules.packs import RuleSet, load_rule_set
 from tuisku.worker import health, notify
+from tuisku.worker.cases import CaseClient, CasesConfig, CaseSync, TokenSource
 from tuisku.worker.engine import Worker, WorkerConfig
 from tuisku.worker.export import ExportConfig, Exporter
 
@@ -92,6 +93,35 @@ def exporter(settings: Settings) -> Exporter:
     )
 
 
+def case_sync(settings: Settings) -> CaseSync:
+    """Incidents as cases (ADR 0015). Always present: off, it removes what was queued while it
+    was on. Settings validation guarantees the credentials whenever the URL is set."""
+    client = None
+    if settings.cases_url is not None:
+        assert settings.cases_token_url is not None
+        assert settings.cases_client_id is not None
+        assert settings.cases_client_secret_file is not None
+        client = CaseClient(
+            url=settings.cases_url.get_secret_value().rstrip("/"),
+            producer=settings.cases_producer,
+            tokens=TokenSource(
+                token_url=settings.cases_token_url.get_secret_value(),
+                client_id=settings.cases_client_id,
+                secret_file=settings.cases_client_secret_file,
+                timeout_seconds=settings.cases_timeout_seconds,
+            ),
+            timeout_seconds=settings.cases_timeout_seconds,
+        )
+    return CaseSync(
+        client,
+        CasesConfig(
+            min_severity=settings.cases_min_severity,
+            include_entities=settings.cases_include_entities,
+            statement_timeout_seconds=settings.worker_statement_timeout_seconds,
+        ),
+    )
+
+
 def _system_clock() -> datetime:
     return datetime.now(UTC)
 
@@ -109,6 +139,7 @@ def run_worker(settings: Settings, *, once: bool = False, check_only: bool = Fal
     if check_only:
         return 0
     exp = exporter(settings)
+    cases = case_sync(settings)
     worker = Worker(
         rule_set=rule_set,
         clock=_system_clock,
@@ -117,6 +148,8 @@ def run_worker(settings: Settings, *, once: bool = False, check_only: bool = Fal
     )
     if not exp.enabled:
         log.info("event export off (TUISKU_EXPORT_OTLP_LOGS_URL unset)")
+    if not cases.enabled:
+        log.info("case management off (TUISKU_CASES_URL unset)")
     backlog_after = timedelta(seconds=settings.worker_backlog_seconds)
 
     async def connect() -> AsyncConnection:
@@ -135,10 +168,18 @@ def run_worker(settings: Settings, *, once: bool = False, check_only: bool = Fal
             )
         # The exporter runs beside evaluation, on its own connection, so a slow sink never
         # delays evaluation or paging (ADR 0012).
-        export_task = None
+        # Case management likewise has a task and a connection of its own (ADR 0015).
+        tasks: list[asyncio.Task[None]] = []
         if not once:
-            export_task = asyncio.create_task(
-                exp.run_forever(connect, backlog_after, settings.worker_poll_seconds)
+            tasks.append(
+                asyncio.create_task(
+                    exp.run_forever(connect, backlog_after, settings.worker_poll_seconds)
+                )
+            )
+            tasks.append(
+                asyncio.create_task(
+                    cases.run_forever(connect, backlog_after, settings.worker_poll_seconds)
+                )
             )
         try:
             await loop()
@@ -146,9 +187,10 @@ def run_worker(settings: Settings, *, once: bool = False, check_only: bool = Fal
                 conn = await connect()
                 async with conn:
                     await exp.round(conn, backlog_after)
+                    await cases.round(conn, backlog_after)
         finally:
-            if export_task is not None:
-                export_task.cancel()
+            for task in tasks:
+                task.cancel()
             if server is not None:
                 server.close()
 
