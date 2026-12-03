@@ -13,3 +13,6 @@ docs
 compose.yaml
 Dockerfile
 .dockerignore
+node_modules
+*.md
+!README.md
