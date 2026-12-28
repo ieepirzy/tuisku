@@ -26,13 +26,24 @@ refuses, and data packed into DNS names.
   adapter must give the same output for the same input. Under a suffix such as `co.uk` the
   approximation groups too much, so it can give a false finding but not miss one.
 - **Only the main domain becomes an entity key.** A sender can invent endless names.
-- **A deployment may mask names before it ships them**, for instance by replacing every
-  character in front of the main domain. The measures, and so the rules, come out the same.
+- **Refusals are counted by attempt.** Hubble reports packets, and a blocked connection is
+  retried several times. The adapter gives every record an opaque `attempt` value, the same for
+  all packets of one connection and for all lookups of one name.
+- **A deployment may mask names before it ships them.** The mask has to keep the main domain,
+  the length in front of it, and different names apart: a hash repeated and cut to the length
+  does, a row of the same character does not.
+- **A field mask must keep what the rules read**: `verdict`, `drop_reason_desc`,
+  `traffic_direction`, `is_reply`, the source's and destination's `namespace` and `pod_name`,
+  `l7.type`, `l7.dns.query`, and addresses, `l4` and `destination_names` to tell attempts apart.
+  Without `drop_reason_desc` refused connections give no detection, and without `l7.type`
+  answers count as lookups.
 
 ## Consequences
 
 - The rules work on connections and lookups. They do not see how many bytes went to a place that
   is allowed, nor anything inside an encrypted connection.
+- In Cilium's policy audit mode the verdict is `AUDIT`: nothing is refused, so there is no
+  detection, only an observation.
 - Hubble can lose flows under load, and an export filter decides what is there at all. No finding
   does not prove that nothing left.
 - Which workloads are watched is chosen in Hubble's export filter, not in the pack. A busy

@@ -17,6 +17,9 @@ one detection, ``hubble.policy_denied``: the refusal is the enforcer's verdict o
 estate wrote. Other drops (an invalid packet, a full table) are facts only. Records of other
 types become ``hubble.unknown``.
 
+Hubble reports packets, so one blocked connection that is retried gives several refusals.
+``attempt`` is an opaque value that is the same for all of them, for rules that count attempts.
+
 A looked-up name can carry data out of a network, so each name is measured: its main domain, and
 the length and number of labels in front of it. A name is measured even when it is too long or
 too odd to store. The main domain is the last two labels. That is a deliberate approximation
@@ -26,6 +29,7 @@ little. Only the main domain becomes an entity key, since a sender can make up e
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -137,6 +141,18 @@ def measure_name(name: str) -> dict[str, Any]:
     return measured
 
 
+def _attempt(
+    name: object, source: dict[str, Any], target: dict[str, Any], connection: dict[str, Any]
+) -> str:
+    """The same value for every packet of one attempt: by name for a lookup, else by addresses
+    and ports. Always a value, made of whatever the record has."""
+    parts: list[Any] = [name] if isinstance(name, str) and name else []
+    if not parts:
+        ends = (source.get("ip"), source.get("port"), target.get("ip"), target.get("port"))
+        parts = [connection.get("protocol_name"), *ends, target.get("hostname")]
+    return hashlib.sha256(repr(parts).encode("utf-8", "replace")).hexdigest()[:16]
+
+
 def _outside(identity: object, labels: object) -> bool | None:
     """Whether the destination is outside the cluster; None when the record does not say."""
     if isinstance(labels, list) and any(
@@ -195,8 +211,11 @@ class HubbleAdapter:
             if len(names) > 1:
                 attrs["destination_names"] = names
         pods = [self._pod(f, side) for side in ("source", "destination")]
-        # The pod the record is about: the one that calls out, or the one being called.
-        inbound = direction == "INGRESS"
+        dns = f.peek("flow", "l7", "dns")
+        answer = isinstance(dns, dict) and f.peek("flow", "l7", "type") == "RESPONSE"
+        # The pod the record is about: the one that calls out, or the one being called. Hubble
+        # gives a DNS answer as egress from the DNS server, and there it is the one that asked.
+        inbound = direction == "INGRESS" or answer
         near, far = (pods[1], pods[0]) if inbound else (pods[0], pods[1])
         _put(attrs, "k8s", near)
         _put(attrs, "peer", far)
@@ -204,9 +223,9 @@ class HubbleAdapter:
 
         kind, ocsf_class = "network.flow", OCSF_NETWORK_ACTIVITY
         query_domain: str | None = None
-        dns = f.peek("flow", "l7", "dns")
+        looked_up = f.peek("flow", "l7", "dns", "query")
+        attrs["attempt"] = _attempt(looked_up, source, target, connection)
         if isinstance(dns, dict):
-            answer = f.peek("flow", "l7", "type") == "RESPONSE"
             kind, ocsf_class = ("dns.answer" if answer else "dns.query"), OCSF_DNS_ACTIVITY
             query, flags = self._query(f, flags)
             query_domain = query.get("domain")

@@ -5,6 +5,7 @@
     "observations": [
       {
         "attributes": {
+          "attempt": "8faecaf22eee3bd3",
           "connection_info": {
             "direction": "Outbound",
             "protocol_name": "udp"
@@ -87,6 +88,7 @@
       {
         "attack": [],
         "attributes": {
+          "attempt": "3abf7b90a2b4fa93",
           "connection_info": {
             "direction": "Outbound",
             "protocol_name": "udp"
@@ -152,6 +154,7 @@
     "observations": [
       {
         "attributes": {
+          "attempt": "3abf7b90a2b4fa93",
           "connection_info": {
             "direction": "Outbound",
             "protocol_name": "udp"
@@ -234,8 +237,9 @@
     "observations": [
       {
         "attributes": {
+          "attempt": "8faecaf22eee3bd3",
           "connection_info": {
-            "direction": "Inbound",
+            "direction": "Outbound",
             "protocol_name": "udp"
           },
           "device": {
@@ -243,17 +247,17 @@
           },
           "disposition": "Allowed",
           "dst_endpoint": {
-            "ip": "10.0.0.10",
+            "ip": "10.0.0.5",
             "outside_cluster": false,
-            "port": 53
+            "port": 40000
           },
           "k8s": {
-            "namespace": "kube-system",
-            "pod": "coredns-1"
-          },
-          "peer": {
             "namespace": "jobs",
             "pod": "job-1"
+          },
+          "peer": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
           },
           "query": {
             "domain": "example.com",
@@ -263,20 +267,20 @@
           },
           "rcode_id": 3,
           "src_endpoint": {
-            "ip": "10.0.0.5",
-            "port": 40000
+            "ip": "10.0.0.10",
+            "port": 53
           },
           "verdict": "FORWARDED"
         },
         "community_id": "1:vud8pMrgcbFQCL19CI5pq/tGKm4=",
         "correlation": {},
         "entity_keys": [
-          "k8s:kube-system/coredns-1",
-          "k8s-ns:kube-system",
-          "domain:example.com",
           "k8s:jobs/job-1",
-          "ip:10.0.0.5",
-          "ip:10.0.0.10"
+          "k8s-ns:jobs",
+          "domain:example.com",
+          "k8s:kube-system/coredns-1",
+          "ip:10.0.0.10",
+          "ip:10.0.0.5"
         ],
         "event_time": "2026-11-01T10:00:00.123456+00:00",
         "flags": [],
@@ -288,9 +292,9 @@
               "ipVersion": "IPv4"
             },
             "destination": {
-              "identity": 5678
+              "identity": 1234
             },
-            "is_reply": false,
+            "is_reply": true,
             "l7": {
               "dns": {
                 "ips": [
@@ -303,7 +307,7 @@
               "type": "RESPONSE"
             },
             "source": {
-              "identity": 1234
+              "identity": 5678
             },
             "time": "2026-11-01T10:00:00.123456789Z"
           },
@@ -318,6 +322,7 @@
     "observations": [
       {
         "attributes": {
+          "attempt": "d76b352cacdf4a52",
           "connection_info": {
             "direction": "Outbound",
             "protocol_name": "udp"
@@ -400,6 +405,7 @@
     "observations": [
       {
         "attributes": {
+          "attempt": "962006fd48c09993",
           "connection_info": {
             "direction": "Outbound",
             "protocol_name": "udp"
@@ -481,6 +487,7 @@
     "observations": [
       {
         "attributes": {
+          "attempt": "ab61904ed85e9206",
           "connection_info": {
             "direction": "Outbound",
             "protocol_name": "udp"

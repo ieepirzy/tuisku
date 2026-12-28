@@ -30,7 +30,9 @@
     "detections": [],
     "observations": [
       {
-        "attributes": {},
+        "attributes": {
+          "attempt": "97feebf13ebdd669"
+        },
         "community_id": null,
         "correlation": {},
         "entity_keys": [],
@@ -52,6 +54,7 @@
     "observations": [
       {
         "attributes": {
+          "attempt": "c559e547178ba8ba",
           "connection_info": {
             "protocol_name": "tcp"
           }

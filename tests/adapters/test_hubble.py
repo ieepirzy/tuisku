@@ -99,6 +99,34 @@ class TestRefusals:
         assert det.attributes["peer"] == {"namespace": "jobs", "pod": "job-1"}
 
 
+def test_an_answer_names_the_pod_that_asked() -> None:
+    [obs] = _parse(_line("dns", 2)).observations
+    assert obs.kind == "dns.answer"
+    assert obs.attributes["k8s"] == {"namespace": "jobs", "pod": "job-1"}
+    assert obs.attributes["peer"] == {"namespace": "kube-system", "pod": "coredns-1"}
+
+
+class TestAttempts:
+    @staticmethod
+    def _attempt(record: dict[str, Any]) -> str:
+        return _parse(record).observations[0].attributes["attempt"]
+
+    def test_a_retry_is_the_same_attempt_and_a_new_connection_is_not(self) -> None:
+        first, retry, second = (_line("flow", 1) for _ in range(3))
+        retry["flow"]["time"] = "2026-11-01T10:00:01Z"
+        second["flow"]["l4"]["TCP"]["source_port"] += 1
+        assert self._attempt(first) == self._attempt(retry) != self._attempt(second)
+
+    def test_a_lookup_is_known_by_its_name(self) -> None:
+        a, again, other = (_line("dns", 1) for _ in range(3))
+        again["flow"]["l4"]["UDP"]["source_port"] += 1
+        other["flow"]["l7"]["dns"]["query"] = "other.example.org."
+        assert self._attempt(a) == self._attempt(again) != self._attempt(other)
+
+    def test_it_is_never_missing(self) -> None:
+        assert self._attempt({"flow": {}})
+
+
 def test_nothing_is_lost() -> None:
     """Every value of the record ends up in the attributes or stays in unmapped."""
 
