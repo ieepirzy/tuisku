@@ -42,6 +42,10 @@ refuses, and data packed into DNS names.
 
 - The rules work on connections and lookups. They do not see how many bytes went to a place that
   is allowed, nor anything inside an encrypted connection.
+- A patient sender stays under both DNS rules: with the default numbers, up to 199 names an hour
+  of up to 59 characters in front of one main domain, about 11,700 characters. Both numbers can
+  be set per deployment.
+- Refused HTTP requests over one connection count as one attempt.
 - In Cilium's policy audit mode the verdict is `AUDIT`: nothing is refused, so there is no
   detection, only an observation.
 - Hubble can lose flows under load, and an export filter decides what is there at all. No finding
