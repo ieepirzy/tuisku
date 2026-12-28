@@ -1,0 +1,21 @@
+pack: hubble
+version: 1.0.0
+authorship: tuisku
+license: MIT
+description: >-
+  Signs that a workload tries to send data out, from Cilium's Hubble flows: refused connections
+  and lookups, and names that carry data. The numbers are generic starting points; a deployment
+  sets its own in TUISKU_RULE_PARAMS_FILE. The rules cover whatever flows the deployment
+  exports, so choose the workloads in Hubble's own export filter.
+params:
+  # Different refused connections and lookups by one pod in 10 minutes.
+  refused_threshold: 5
+  # Different names under one main domain, looked up by one pod in an hour.
+  many_names_threshold: 200
+  # A name this long in front of its main domain counts as long; so many in 10 minutes fire.
+  long_name_characters: 60
+  long_name_threshold: 5
+  # Kubernetes' default cluster domain. Its lookups are answered inside the cluster, and a
+  # pod's search list repeats every outside name under it. Compared with a name's last two
+  # labels, so a cluster domain such as k8s.example.com can only be left out with example.com.
+  internal_domains: [cluster.local]

@@ -1,0 +1,24 @@
+id: 688e25e1-087d-47d3-a90a-233b09219c49
+rev: 1
+name: hubble.egress_refused
+title: A pod keeps being refused by network policy
+description: >-
+  Network policy refused several different outgoing connections or lookups of one pod within 10
+  minutes. The retries of one blocked connection count once, and so do repeats of one name. A program that was given its ways out does not normally try others.
+severity: high
+attack: [T1041]
+select:
+  layer: detection
+  kind: hubble.policy_denied
+  where:
+    - {field: attributes.connection_info.direction, op: neq, value: Inbound}
+correlation:
+  type: value_count
+  field: attributes.attempt
+  timespan: 10m
+  condition: {gte: {param: refused_threshold}}
+finding:
+  group_by: [attributes.k8s.namespace, attributes.k8s.pod]
+  window: 1h
+  max_lifetime: 24h
+incident: open

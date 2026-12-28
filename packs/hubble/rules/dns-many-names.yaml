@@ -1,0 +1,25 @@
+id: 10ddcf10-f1c6-42f1-bacc-70693e0ae0f3
+rev: 1
+name: hubble.dns_many_names
+title: A pod looks up very many different names under one domain
+description: >-
+  Counts the different names under one main domain in an hour. Data sent out through DNS in short
+  names needs many of them. Repeated lookups of one name count once. A crawler, or a client of a
+  service that gives each customer a name, can also get here.
+severity: medium
+attack: [T1048, T1071.004]
+select:
+  layer: observation
+  kind: dns.query
+  where:
+    - {field: attributes.query.domain, op: not_in, value: {param: internal_domains}}
+correlation:
+  type: value_count
+  field: attributes.query.hostname
+  timespan: 1h
+  condition: {gte: {param: many_names_threshold}}
+finding:
+  group_by: [attributes.k8s.namespace, attributes.k8s.pod, attributes.query.domain]
+  window: 1h
+  max_lifetime: 24h
+incident: open

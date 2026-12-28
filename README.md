@@ -139,7 +139,7 @@ uv run tuisku worker                        # poll the evaluation queue
 ```
 
 Packs are directories with a `pack.yaml` and `rules/*.yaml` (see `packs/` and ADR 0006). The
-built-in packs (`harava`, `sensors-default`, `tuisku-meta`) ship generic defaults only, and only
+built-in packs (`harava`, `hubble`, `sensors-default`, `tuisku-meta`) ship generic defaults only, and only
 they may declare `authorship: tuisku`. A deployment mounts
 its own packs and params from its configuration repository:
 `TUISKU_RULE_PACK_PATHS=/etc/tuisku/packs` (separated by `:`) and

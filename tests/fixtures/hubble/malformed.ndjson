@@ -1,0 +1,6 @@
+{"lost_events":{"source":"PERF_EVENT_RING_BUFFER","num_events_lost":"3"},"node_name":"node-1","time":"2026-11-01T10:00:00Z"}
+{"flow":{}}
+{"flow":{"time":7,"verdict":["x"],"l4":{"TCP":{"destination_port":70000}},"IP":{"source":"nope"},"source":{"namespace":3},"l7":{"dns":{"query":5}},"destination_names":"x"}}
+{"flow":[]}
+not json
+["flow"]

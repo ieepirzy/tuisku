@@ -1,0 +1,505 @@
+[
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {
+          "attempt": "a68100e62660af15",
+          "connection_info": {
+            "direction": "Outbound",
+            "protocol_name": "tcp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Allowed",
+          "dst_endpoint": {
+            "domain": "example.com",
+            "hostname": "www.example.com",
+            "ip": "203.0.113.9",
+            "outside_cluster": true,
+            "port": 443
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 41000
+          },
+          "verdict": "FORWARDED"
+        },
+        "community_id": "1:ppNEo1+vcw2c7B8JJSBG061zO0Q=",
+        "correlation": {},
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "domain:example.com",
+          "ip:10.0.0.5",
+          "ip:203.0.113.9"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "flags": [],
+        "kind": "network.flow",
+        "ocsf_class_uid": 4001,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "ipVersion": "IPv4"
+            },
+            "Type": "L3_L4",
+            "destination": {
+              "identity": 2,
+              "labels": [
+                "reserved:world"
+              ]
+            },
+            "is_reply": false,
+            "l4": {
+              "TCP": {
+                "flags": {
+                  "SYN": true
+                }
+              }
+            },
+            "source": {
+              "identity": 1234
+            },
+            "time": "2026-11-01T10:00:00.123456789Z",
+            "uuid": "0f4c1b1e-0000-4000-8000-000000000001"
+          },
+          "time": "2026-11-01T10:00:00.123456789Z"
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [
+      {
+        "attack": [],
+        "attributes": {
+          "attempt": "0c1b547a382d1ab5",
+          "connection_info": {
+            "direction": "Outbound",
+            "protocol_name": "tcp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Blocked",
+          "drop_reason": "POLICY_DENIED",
+          "dst_endpoint": {
+            "ip": "2001:db8::9",
+            "outside_cluster": true,
+            "port": 443
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 41000
+          },
+          "verdict": "DROPPED"
+        },
+        "authorship": "local",
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "ip:10.0.0.5",
+          "ip:2001:db8::9"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "explanation": {
+          "drop_reason": "POLICY_DENIED",
+          "summary": "Cilium enforced a network policy"
+        },
+        "identity": "hubble:policy_denied",
+        "kind": "hubble.policy_denied",
+        "observation_refs": [
+          0
+        ],
+        "rule_ref": {
+          "engine": "cilium",
+          "name": "network policy",
+          "reason": "POLICY_DENIED"
+        },
+        "severity": 2,
+        "title": "Network policy refused a connection or lookup"
+      }
+    ],
+    "observations": [
+      {
+        "attributes": {
+          "attempt": "0c1b547a382d1ab5",
+          "connection_info": {
+            "direction": "Outbound",
+            "protocol_name": "tcp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Blocked",
+          "drop_reason": "POLICY_DENIED",
+          "dst_endpoint": {
+            "ip": "2001:db8::9",
+            "outside_cluster": true,
+            "port": 443
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 41000
+          },
+          "verdict": "DROPPED"
+        },
+        "community_id": null,
+        "correlation": {},
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "ip:10.0.0.5",
+          "ip:2001:db8::9"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "flags": [],
+        "kind": "network.flow",
+        "ocsf_class_uid": 4001,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "ipVersion": "IPv4"
+            },
+            "destination": {
+              "identity": 16777300,
+              "labels": [
+                "cidr:2001:db8::/32",
+                "reserved:world"
+              ]
+            },
+            "is_reply": false,
+            "source": {
+              "identity": 1234
+            },
+            "time": "2026-11-01T10:00:00.123456789Z"
+          },
+          "time": "2026-11-01T10:00:00.123456789Z"
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [
+      {
+        "attack": [],
+        "attributes": {
+          "attempt": "81245cacfbe95ec3",
+          "connection_info": {
+            "direction": "Inbound",
+            "protocol_name": "tcp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Blocked",
+          "drop_reason": "POLICY_DENIED",
+          "dst_endpoint": {
+            "ip": "10.0.0.10",
+            "outside_cluster": false,
+            "port": 8080
+          },
+          "k8s": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
+          },
+          "peer": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 1
+          },
+          "verdict": "DROPPED"
+        },
+        "authorship": "local",
+        "entity_keys": [
+          "k8s:kube-system/coredns-1",
+          "k8s-ns:kube-system",
+          "k8s:jobs/job-1",
+          "ip:10.0.0.5",
+          "ip:10.0.0.10"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "explanation": {
+          "drop_reason": "POLICY_DENIED",
+          "summary": "Cilium enforced a network policy"
+        },
+        "identity": "hubble:policy_denied",
+        "kind": "hubble.policy_denied",
+        "observation_refs": [
+          0
+        ],
+        "rule_ref": {
+          "engine": "cilium",
+          "name": "network policy",
+          "reason": "POLICY_DENIED"
+        },
+        "severity": 2,
+        "title": "Network policy refused a connection or lookup"
+      }
+    ],
+    "observations": [
+      {
+        "attributes": {
+          "attempt": "81245cacfbe95ec3",
+          "connection_info": {
+            "direction": "Inbound",
+            "protocol_name": "tcp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Blocked",
+          "drop_reason": "POLICY_DENIED",
+          "dst_endpoint": {
+            "ip": "10.0.0.10",
+            "outside_cluster": false,
+            "port": 8080
+          },
+          "k8s": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
+          },
+          "peer": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 1
+          },
+          "verdict": "DROPPED"
+        },
+        "community_id": "1:GHuEZXXiWRiBM3StpyVqfmY/pzE=",
+        "correlation": {},
+        "entity_keys": [
+          "k8s:kube-system/coredns-1",
+          "k8s-ns:kube-system",
+          "k8s:jobs/job-1",
+          "ip:10.0.0.5",
+          "ip:10.0.0.10"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "flags": [],
+        "kind": "network.flow",
+        "ocsf_class_uid": 4001,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "ipVersion": "IPv4"
+            },
+            "destination": {
+              "identity": 5678
+            },
+            "is_reply": false,
+            "source": {
+              "identity": 1234
+            },
+            "time": "2026-11-01T10:00:00.123456789Z"
+          },
+          "time": "2026-11-01T10:00:00.123456789Z"
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {
+          "attempt": "0cdb8edcb798fd3a",
+          "connection_info": {
+            "direction": "Outbound",
+            "protocol_name": "udp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Blocked",
+          "drop_reason": "INVALID_PACKET_DROPPED",
+          "dst_endpoint": {
+            "ip": "10.0.0.10",
+            "outside_cluster": false,
+            "port": 53
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "peer": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 40000
+          },
+          "verdict": "DROPPED"
+        },
+        "community_id": "1:vud8pMrgcbFQCL19CI5pq/tGKm4=",
+        "correlation": {},
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "k8s:kube-system/coredns-1",
+          "ip:10.0.0.5",
+          "ip:10.0.0.10"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "flags": [],
+        "kind": "network.flow",
+        "ocsf_class_uid": 4001,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "ipVersion": "IPv4"
+            },
+            "destination": {
+              "identity": 5678
+            },
+            "is_reply": false,
+            "source": {
+              "identity": 1234
+            },
+            "time": "2026-11-01T10:00:00.123456789Z"
+          },
+          "time": "2026-11-01T10:00:00.123456789Z"
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {
+          "attempt": "20efdf4b45042a3b",
+          "connection_info": {
+            "direction": "Outbound",
+            "protocol_name": "icmp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Allowed",
+          "dst_endpoint": {
+            "ip": "10.0.0.10",
+            "outside_cluster": false
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "peer": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 8
+          },
+          "verdict": "FORWARDED"
+        },
+        "community_id": null,
+        "correlation": {},
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "k8s:kube-system/coredns-1",
+          "ip:10.0.0.5",
+          "ip:10.0.0.10"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "flags": [],
+        "kind": "network.flow",
+        "ocsf_class_uid": 4001,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "ipVersion": "IPv4"
+            },
+            "destination": {
+              "identity": 5678
+            },
+            "is_reply": false,
+            "source": {
+              "identity": 1234
+            },
+            "time": "2026-11-01T10:00:00.123456789Z"
+          },
+          "time": "2026-11-01T10:00:00.123456789Z"
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {
+          "attempt": "e41006c241bdebfb",
+          "connection_info": {
+            "protocol_name": "tcp"
+          },
+          "destination_names": [
+            "www.example.com",
+            "cdn.example.net"
+          ],
+          "disposition": "Blocked",
+          "dst_endpoint": {
+            "domain": "example.com",
+            "hostname": "www.example.com",
+            "outside_cluster": true,
+            "port": 443
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "verdict": "DROPPED"
+        },
+        "community_id": null,
+        "correlation": {},
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "domain:example.com"
+        ],
+        "event_time": "2026-11-01T10:00:00+00:00",
+        "flags": [],
+        "kind": "network.flow",
+        "ocsf_class_uid": 4001,
+        "unmapped": {
+          "flow": {
+            "destination": {
+              "identity": 2
+            },
+            "time": "2026-11-01T10:00:00Z"
+          }
+        }
+      }
+    ]
+  }
+]
