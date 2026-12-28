@@ -12,9 +12,10 @@ from tuisku import adapters, cli
 from tuisku.adapters import builtin
 
 
-def test_builtin_imports_all_four_adapters() -> None:
-    assert {a.name for a in builtin.BUILTIN} == {"falco", "harava", "suricata", "zeek"}
-    assert {"falco", "harava", "suricata", "zeek"} <= set(adapters.names())
+def test_builtin_imports_every_adapter() -> None:
+    names = {"falco", "harava", "hubble", "suricata", "zeek"}
+    assert {a.name for a in builtin.BUILTIN} == names
+    assert names <= set(adapters.names())
 
 
 def _env(monkeypatch: pytest.MonkeyPatch, url: str | None = None) -> None:
@@ -49,4 +50,9 @@ def test_worker_once_records_pack_loads(
     rows = query(
         fresh_database_url, "SELECT pack, max_lookback_seconds FROM pack_loads ORDER BY pack"
     )
-    assert rows == [("harava", 25 * 3600), ("sensors-default", 0), ("tuisku-meta", 0)]
+    assert rows == [
+        ("harava", 25 * 3600),
+        ("hubble", 3600),
+        ("sensors-default", 0),
+        ("tuisku-meta", 0),
+    ]

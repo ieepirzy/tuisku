@@ -1,0 +1,24 @@
+id: 9153856f-18fc-4faa-bdb6-f8bc391518d0
+rev: 1
+name: hubble.dns_long_names
+title: A pod looks up unusually long names
+description: >-
+  Several long names under one main domain within 10 minutes: the quick form of sending data out
+  through DNS, seen well before its volume adds up.
+severity: medium
+attack: [T1048, T1071.004]
+select:
+  layer: observation
+  kind: dns.query
+  where:
+    - {field: attributes.query.domain, op: not_in, value: {param: internal_domains}}
+    - {field: attributes.query.subdomain_length, op: gte, value: {param: long_name_characters}}
+correlation:
+  type: event_count
+  timespan: 10m
+  condition: {gte: {param: long_name_threshold}}
+finding:
+  group_by: [attributes.k8s.namespace, attributes.k8s.pod, attributes.query.domain]
+  window: 1h
+  max_lifetime: 24h
+incident: open

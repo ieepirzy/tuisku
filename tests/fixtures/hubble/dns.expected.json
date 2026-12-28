@@ -1,0 +1,560 @@
+[
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {
+          "connection_info": {
+            "direction": "Outbound",
+            "protocol_name": "udp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Allowed",
+          "dst_endpoint": {
+            "ip": "10.0.0.10",
+            "outside_cluster": false,
+            "port": 53
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "peer": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
+          },
+          "query": {
+            "domain": "example.com",
+            "hostname": "www.example.com",
+            "subdomain_labels": 1,
+            "subdomain_length": 3,
+            "type": "A"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 40000
+          },
+          "verdict": "FORWARDED"
+        },
+        "community_id": "1:vud8pMrgcbFQCL19CI5pq/tGKm4=",
+        "correlation": {},
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "domain:example.com",
+          "k8s:kube-system/coredns-1",
+          "ip:10.0.0.5",
+          "ip:10.0.0.10"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "flags": [],
+        "kind": "dns.query",
+        "ocsf_class_uid": 4003,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "ipVersion": "IPv4"
+            },
+            "destination": {
+              "identity": 5678
+            },
+            "is_reply": false,
+            "l7": {
+              "dns": {
+                "observation_source": "proxy",
+                "qtypes": [
+                  "A"
+                ]
+              },
+              "type": "REQUEST"
+            },
+            "source": {
+              "identity": 1234
+            },
+            "time": "2026-11-01T10:00:00.123456789Z"
+          },
+          "time": "2026-11-01T10:00:00.123456789Z"
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [
+      {
+        "attack": [],
+        "attributes": {
+          "connection_info": {
+            "direction": "Outbound",
+            "protocol_name": "udp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Blocked",
+          "dst_endpoint": {
+            "ip": "10.0.0.10",
+            "outside_cluster": false,
+            "port": 53
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "peer": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
+          },
+          "query": {
+            "domain": "example.org",
+            "hostname": "secret-part.example.org",
+            "subdomain_labels": 1,
+            "subdomain_length": 11,
+            "type": "A"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 40000
+          },
+          "verdict": "DROPPED"
+        },
+        "authorship": "local",
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "domain:example.org",
+          "k8s:kube-system/coredns-1",
+          "ip:10.0.0.5",
+          "ip:10.0.0.10"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "explanation": {
+          "drop_reason": null,
+          "summary": "Cilium enforced a network policy"
+        },
+        "identity": "hubble:policy_denied",
+        "kind": "hubble.policy_denied",
+        "observation_refs": [
+          0
+        ],
+        "rule_ref": {
+          "engine": "cilium",
+          "name": "network policy",
+          "reason": null
+        },
+        "severity": 2,
+        "title": "Network policy refused a connection or lookup"
+      }
+    ],
+    "observations": [
+      {
+        "attributes": {
+          "connection_info": {
+            "direction": "Outbound",
+            "protocol_name": "udp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Blocked",
+          "dst_endpoint": {
+            "ip": "10.0.0.10",
+            "outside_cluster": false,
+            "port": 53
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "peer": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
+          },
+          "query": {
+            "domain": "example.org",
+            "hostname": "secret-part.example.org",
+            "subdomain_labels": 1,
+            "subdomain_length": 11,
+            "type": "A"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 40000
+          },
+          "verdict": "DROPPED"
+        },
+        "community_id": "1:vud8pMrgcbFQCL19CI5pq/tGKm4=",
+        "correlation": {},
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "domain:example.org",
+          "k8s:kube-system/coredns-1",
+          "ip:10.0.0.5",
+          "ip:10.0.0.10"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "flags": [],
+        "kind": "dns.query",
+        "ocsf_class_uid": 4003,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "ipVersion": "IPv4"
+            },
+            "destination": {
+              "identity": 5678
+            },
+            "is_reply": false,
+            "l7": {
+              "dns": {
+                "observation_source": "proxy",
+                "qtypes": [
+                  "A"
+                ]
+              },
+              "type": "REQUEST"
+            },
+            "source": {
+              "identity": 1234
+            },
+            "time": "2026-11-01T10:00:00.123456789Z"
+          },
+          "time": "2026-11-01T10:00:00.123456789Z"
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {
+          "connection_info": {
+            "direction": "Inbound",
+            "protocol_name": "udp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Allowed",
+          "dst_endpoint": {
+            "ip": "10.0.0.10",
+            "outside_cluster": false,
+            "port": 53
+          },
+          "k8s": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
+          },
+          "peer": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "query": {
+            "domain": "example.com",
+            "hostname": "www.example.com",
+            "subdomain_labels": 1,
+            "subdomain_length": 3
+          },
+          "rcode_id": 3,
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 40000
+          },
+          "verdict": "FORWARDED"
+        },
+        "community_id": "1:vud8pMrgcbFQCL19CI5pq/tGKm4=",
+        "correlation": {},
+        "entity_keys": [
+          "k8s:kube-system/coredns-1",
+          "k8s-ns:kube-system",
+          "domain:example.com",
+          "k8s:jobs/job-1",
+          "ip:10.0.0.5",
+          "ip:10.0.0.10"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "flags": [],
+        "kind": "dns.answer",
+        "ocsf_class_uid": 4003,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "ipVersion": "IPv4"
+            },
+            "destination": {
+              "identity": 5678
+            },
+            "is_reply": false,
+            "l7": {
+              "dns": {
+                "ips": [
+                  "203.0.113.9"
+                ],
+                "observation_source": "proxy",
+                "ttl": 60
+              },
+              "latency_ns": "120000",
+              "type": "RESPONSE"
+            },
+            "source": {
+              "identity": 1234
+            },
+            "time": "2026-11-01T10:00:00.123456789Z"
+          },
+          "time": "2026-11-01T10:00:00.123456789Z"
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {
+          "connection_info": {
+            "direction": "Outbound",
+            "protocol_name": "udp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Allowed",
+          "dst_endpoint": {
+            "ip": "10.0.0.10",
+            "outside_cluster": false,
+            "port": 53
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "peer": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
+          },
+          "query": {
+            "domain": "example.com",
+            "hostname": "example.com",
+            "subdomain_labels": 0,
+            "subdomain_length": 0,
+            "type": "A"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 40000
+          },
+          "verdict": "FORWARDED"
+        },
+        "community_id": "1:vud8pMrgcbFQCL19CI5pq/tGKm4=",
+        "correlation": {},
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "domain:example.com",
+          "k8s:kube-system/coredns-1",
+          "ip:10.0.0.5",
+          "ip:10.0.0.10"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "flags": [],
+        "kind": "dns.query",
+        "ocsf_class_uid": 4003,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "ipVersion": "IPv4"
+            },
+            "destination": {
+              "identity": 5678
+            },
+            "is_reply": false,
+            "l7": {
+              "dns": {
+                "observation_source": "proxy",
+                "qtypes": [
+                  "A"
+                ]
+              },
+              "type": "REQUEST"
+            },
+            "source": {
+              "identity": 1234
+            },
+            "time": "2026-11-01T10:00:00.123456789Z"
+          },
+          "time": "2026-11-01T10:00:00.123456789Z"
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {
+          "connection_info": {
+            "direction": "Outbound",
+            "protocol_name": "udp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Allowed",
+          "dst_endpoint": {
+            "ip": "10.0.0.10",
+            "outside_cluster": false,
+            "port": 53
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "peer": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
+          },
+          "query": {
+            "domain": "localhost",
+            "hostname": "localhost",
+            "subdomain_labels": 0,
+            "subdomain_length": 0,
+            "type": "A"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 40000
+          },
+          "verdict": "FORWARDED"
+        },
+        "community_id": "1:vud8pMrgcbFQCL19CI5pq/tGKm4=",
+        "correlation": {},
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "k8s:kube-system/coredns-1",
+          "ip:10.0.0.5",
+          "ip:10.0.0.10"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "flags": [],
+        "kind": "dns.query",
+        "ocsf_class_uid": 4003,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "ipVersion": "IPv4"
+            },
+            "destination": {
+              "identity": 5678
+            },
+            "is_reply": false,
+            "l7": {
+              "dns": {
+                "observation_source": "proxy",
+                "qtypes": [
+                  "A"
+                ]
+              },
+              "type": "REQUEST"
+            },
+            "source": {
+              "identity": 1234
+            },
+            "time": "2026-11-01T10:00:00.123456789Z"
+          },
+          "time": "2026-11-01T10:00:00.123456789Z"
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {
+          "connection_info": {
+            "direction": "Outbound",
+            "protocol_name": "udp"
+          },
+          "device": {
+            "hostname": "node-1"
+          },
+          "disposition": "Allowed",
+          "dst_endpoint": {
+            "ip": "10.0.0.10",
+            "outside_cluster": false,
+            "port": 53
+          },
+          "k8s": {
+            "namespace": "jobs",
+            "pod": "job-1"
+          },
+          "peer": {
+            "namespace": "kube-system",
+            "pod": "coredns-1"
+          },
+          "query": {
+            "domain": "example.com",
+            "hostname": "_odd\\\\000name.x.example.com",
+            "subdomain_labels": 2,
+            "subdomain_length": 15,
+            "type": "A"
+          },
+          "src_endpoint": {
+            "ip": "10.0.0.5",
+            "port": 40000
+          },
+          "verdict": "FORWARDED"
+        },
+        "community_id": "1:vud8pMrgcbFQCL19CI5pq/tGKm4=",
+        "correlation": {},
+        "entity_keys": [
+          "k8s:jobs/job-1",
+          "k8s-ns:jobs",
+          "domain:example.com",
+          "k8s:kube-system/coredns-1",
+          "ip:10.0.0.5",
+          "ip:10.0.0.10"
+        ],
+        "event_time": "2026-11-01T10:00:00.123456+00:00",
+        "flags": [],
+        "kind": "dns.query",
+        "ocsf_class_uid": 4003,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "ipVersion": "IPv4"
+            },
+            "destination": {
+              "identity": 5678
+            },
+            "is_reply": false,
+            "l7": {
+              "dns": {
+                "observation_source": "proxy",
+                "qtypes": [
+                  "A"
+                ]
+              },
+              "type": "REQUEST"
+            },
+            "source": {
+              "identity": 1234
+            },
+            "time": "2026-11-01T10:00:00.123456789Z"
+          },
+          "time": "2026-11-01T10:00:00.123456789Z"
+        }
+      }
+    ]
+  }
+]

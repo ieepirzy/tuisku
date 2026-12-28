@@ -1,0 +1,125 @@
+[
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {},
+        "community_id": null,
+        "correlation": {},
+        "entity_keys": [],
+        "event_time": "2026-11-01T10:00:00+00:00",
+        "flags": [
+          "no_flow"
+        ],
+        "kind": "hubble.unknown",
+        "ocsf_class_uid": null,
+        "unmapped": {
+          "lost_events": {
+            "num_events_lost": "3",
+            "source": "PERF_EVENT_RING_BUFFER"
+          },
+          "node_name": "node-1",
+          "time": "2026-11-01T10:00:00Z"
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {},
+        "community_id": null,
+        "correlation": {},
+        "entity_keys": [],
+        "event_time": null,
+        "flags": [
+          "event_time_missing"
+        ],
+        "kind": "network.flow",
+        "ocsf_class_uid": 4001,
+        "unmapped": {
+          "flow": {}
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {
+          "connection_info": {
+            "protocol_name": "tcp"
+          }
+        },
+        "community_id": null,
+        "correlation": {},
+        "entity_keys": [],
+        "event_time": null,
+        "flags": [
+          "event_time_missing"
+        ],
+        "kind": "dns.query",
+        "ocsf_class_uid": 4003,
+        "unmapped": {
+          "flow": {
+            "IP": {
+              "source": "nope"
+            },
+            "destination_names": "x",
+            "l4": {
+              "TCP": {
+                "destination_port": 70000
+              }
+            },
+            "l7": {
+              "dns": {
+                "query": 5
+              }
+            },
+            "source": {
+              "namespace": 3
+            },
+            "time": 7,
+            "verdict": [
+              "x"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "detections": [],
+    "observations": [
+      {
+        "attributes": {},
+        "community_id": null,
+        "correlation": {},
+        "entity_keys": [],
+        "event_time": null,
+        "flags": [
+          "no_flow"
+        ],
+        "kind": "hubble.unknown",
+        "ocsf_class_uid": null,
+        "unmapped": {
+          "flow": []
+        }
+      }
+    ]
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "error": "invalid JSON at position 0"
+  },
+  {
+    "adapter": "hubble@1.0.0",
+    "error": "expected a JSON object"
+  }
+]
