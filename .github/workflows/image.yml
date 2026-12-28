@@ -62,10 +62,11 @@ jobs:
           [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
           cosign="$RUNNER_TEMP/cosign"
           curl -fsSL --retry 6 --retry-delay 5 --retry-all-errors -o "$cosign" \
-            https://github.com/sigstore/cosign/releases/download/v3.0.6/cosign-linux-amd64
-          echo "c956e5dfcac53d52bcf058360d579472f0c1d2d9b69f55209e256fe7783f4c74  $cosign" | sha256sum -c -
+            https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64
+          echo "318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6  $cosign" | sha256sum -c -
           chmod +x "$cosign"
           "$cosign" sign --yes "ghcr.io/ieepirzy/tuisku@$DIGEST"
+          # Written out, so a renamed workflow fails here and not at a user's check.
           "$cosign" verify "ghcr.io/ieepirzy/tuisku@$DIGEST" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" >/dev/null
+            --certificate-identity https://github.com/ieepirzy/tuisku/.github/workflows/image.yml@refs/heads/main >/dev/null
