@@ -11,6 +11,8 @@ on:
 permissions:
   contents: read
   packages: write
+  # cosign keyless: this workflow's own GitHub identity signs the image.
+  id-token: write
 
 concurrency:
   group: image-main
@@ -38,7 +40,8 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: true
@@ -50,3 +53,19 @@ jobs:
             org.opencontainers.image.source=https://github.com/ieepirzy/tuisku
             org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
             org.opencontainers.image.licenses=MIT
+      # The release binary itself, pinned by checksum.
+      - name: Sign the image by digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          cosign="$RUNNER_TEMP/cosign"
+          curl -fsSL --retry 6 --retry-delay 5 --retry-all-errors -o "$cosign" \
+            https://github.com/sigstore/cosign/releases/download/v3.0.6/cosign-linux-amd64
+          echo "c956e5dfcac53d52bcf058360d579472f0c1d2d9b69f55209e256fe7783f4c74  $cosign" | sha256sum -c -
+          chmod +x "$cosign"
+          "$cosign" sign --yes "ghcr.io/ieepirzy/tuisku@$DIGEST"
+          "$cosign" verify "ghcr.io/ieepirzy/tuisku@$DIGEST" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" >/dev/null
